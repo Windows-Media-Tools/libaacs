@@ -1,0 +1,30 @@
+name: Build for windows
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build_tools:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v3 # Action to set up MSBuild environment
+
+      - name: Get dependencies
+        run: ./project_get_dependencies.bat
+        working-directory: SMP
+
+      - name: Build dependencies
+        run: msbuild 'SMP/libaacs_deps.sln' /p:configuration=ReleaseDLL /p:platform=x64 /p:PlatformToolset=v145 /p:OutDir=${{ github.workspace }}\build\
+
+      - name: Build tool
+        run: msbuild 'SMP/libaacs.sln' /p:configuration=ReleaseDLL /p:platform=x64 /p:PlatformToolset=v145 /p:OutDir=${{ github.workspace }}\build\
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: libaacs
+          path: ${{ github.workspace }}/build
